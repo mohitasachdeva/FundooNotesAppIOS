@@ -1,15 +1,20 @@
 import SwiftUI
+import SwiftData // 1. यह इम्पोर्ट करना जरूरी है
 
 struct HomeView: View {
-    @StateObject var viewModel = NoteViewModel()
-    @State private var showAddNote = false // शीट खोलने के लिए वेरिएबल
+    // 2. ViewModel की जगह अब modelContext और @Query का उपयोग करें
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Note.timestamp, order: .reverse) var notes: [Note]
+    
+    @State private var showAddNote = false
     let columns = [GridItem(.adaptive(minimum: 150))]
     
     var body: some View {
         NavigationStack {
             ScrollView {
+                // 3. यहाँ viewModel.notes की जगह 'notes' का उपयोग करें
                 LazyVGrid(columns: columns, spacing: 15) {
-                    ForEach(viewModel.notes) { note in
+                    ForEach(notes) { note in
                         VStack(alignment: .leading) {
                             Text(note.title).font(.headline)
                             Text(note.content).font(.subheadline)
@@ -23,21 +28,17 @@ struct HomeView: View {
                 .padding()
             }
             .navigationTitle("Keep Clone")
-            
-            // --- यहाँ जोड़ें Toolbar (Plus बटन) ---
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
-                        showAddNote = true // बटन दबाते ही शीट खुल जाएगी
-                    }) {
+                    Button(action: { showAddNote = true }) {
                         Image(systemName: "plus")
                             .font(.title2)
                     }
                 }
             }
-            // --- यहाँ जोड़ें Sheet (NoteDetailView खोलने के लिए) ---
             .sheet(isPresented: $showAddNote) {
-                NoteDetailView(viewModel: viewModel)
+                // 4. यहाँ 'viewModel' पास करने की जरूरत नहीं है
+                AddNoteView()
             }
         }
     }

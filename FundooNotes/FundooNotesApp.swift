@@ -11,7 +11,8 @@ import SwiftUI
 struct FundooNotesApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeView()
+                .modelContainer(for: Note.self)
         }
     }
 }
