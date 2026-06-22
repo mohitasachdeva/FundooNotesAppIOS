@@ -22,4 +22,8 @@ class NoteViewModel: ObservableObject {
             Note(title: "मीटिंग", content: "कल सुबह 10 बजे")
         ]
     }
+    func addNote(title: String, content: String) {
+            let newNote = Note(title: title, content: content)
+            notes.append(newNote)
+        }
 }

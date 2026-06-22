@@ -1,15 +1,8 @@
-//
-//  HomeView.swift
-//  FundooNotes
-//
-//  Created by mohita khurana on 22/06/26.
-//
-
 import SwiftUI
 
 struct HomeView: View {
-    @StateObject var viewModel = NoteViewModel() // ViewModel को यहाँ ऑब्जर्व करेंगे
-    
+    @StateObject var viewModel = NoteViewModel()
+    @State private var showAddNote = false // शीट खोलने के लिए वेरिएबल
     let columns = [GridItem(.adaptive(minimum: 150))]
     
     var body: some View {
@@ -30,6 +23,22 @@ struct HomeView: View {
                 .padding()
             }
             .navigationTitle("Keep Clone")
+            
+            // --- यहाँ जोड़ें Toolbar (Plus बटन) ---
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: {
+                        showAddNote = true // बटन दबाते ही शीट खुल जाएगी
+                    }) {
+                        Image(systemName: "plus")
+                            .font(.title2)
+                    }
+                }
+            }
+            // --- यहाँ जोड़ें Sheet (NoteDetailView खोलने के लिए) ---
+            .sheet(isPresented: $showAddNote) {
+                NoteDetailView(viewModel: viewModel)
+            }
         }
     }
 }
