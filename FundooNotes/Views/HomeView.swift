@@ -1,8 +1,7 @@
 import SwiftUI
-import SwiftData // 1. यह इम्पोर्ट करना जरूरी है
+import SwiftData
 
 struct HomeView: View {
-    // 2. ViewModel की जगह अब modelContext और @Query का उपयोग करें
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Note.timestamp, order: .reverse) var notes: [Note]
     
@@ -12,7 +11,6 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                // 3. यहाँ viewModel.notes की जगह 'notes' का उपयोग करें
                 LazyVGrid(columns: columns, spacing: 15) {
                     ForEach(notes) { note in
                         VStack(alignment: .leading) {
@@ -21,8 +19,23 @@ struct HomeView: View {
                         }
                         .padding()
                         .frame(maxWidth: .infinity)
-                        .background(Color.yellow.opacity(0.3))
+                        // 1. यहाँ कलर का लॉजिक (note.colorHex)
+                        .background(Color(hex: note.colorHex).opacity(0.3))
                         .cornerRadius(10)
+                        // 2. यहाँ पिन का आइकॉन दिखाएं
+                        .overlay(alignment: .topTrailing) {
+                            if note.isPinned {
+                                Image(systemName: "pin.fill").padding(5)
+                            }
+                        }
+                        // 3. यहाँ स्वाइप करके डिलीट करने का लॉजिक
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                modelContext.delete(note)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
                     }
                 }
                 .padding()
@@ -32,14 +45,25 @@ struct HomeView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { showAddNote = true }) {
                         Image(systemName: "plus")
-                            .font(.title2)
                     }
                 }
             }
             .sheet(isPresented: $showAddNote) {
-                // 4. यहाँ 'viewModel' पास करने की जरूरत नहीं है
                 AddNoteView()
             }
+        }
+    }
+}
+
+// 4. कलर कनवर्टर (इसे किसी भी फाइल के अंत में रख सकती हैं)
+extension Color {
+    init(hex: String) {
+        // यह एक आसान तरीका है, आप बाद में इसे Hex कोड पढ़ने के लिए अपडेट कर सकती हैं
+        switch hex {
+        case "#F28B82": self = .red
+        case "#FBBC04": self = .orange
+        case "#CCFF90": self = .green
+        default: self = .yellow
         }
     }
 }
