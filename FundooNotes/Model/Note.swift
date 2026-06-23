@@ -9,10 +9,10 @@ class Note {
     var colorHex: String
     var isPinned: Bool
     var isArchived: Bool
-    var isChecklist: Bool // यह नई फील्ड है
-    var checklistItems: [String] // यह नई फील्ड है
+    var isChecklist: Bool
+    var checklistItems: [String]
     
-    // init को अपडेट किया गया है
+    // यहाँ डिफ़ॉल्ट वैल्यू के साथ init को अपडेट करें
     init(title: String, content: String, colorHex: String = "#FFFFFF", isChecklist: Bool = false, checklistItems: [String] = []) {
         self.title = title
         self.content = content
