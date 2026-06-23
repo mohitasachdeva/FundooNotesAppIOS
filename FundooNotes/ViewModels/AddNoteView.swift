@@ -8,6 +8,8 @@ struct AddNoteView: View {
     @State private var title = ""
     @State private var content = ""
     @State private var selectedColor = "#FFFFFF"
+    @State private var isChecklist = false
+    
     
     let colors = ["#FFFFFF", "#F28B82", "#FBBC04", "#CCFF90"]
     
@@ -44,6 +46,14 @@ struct AddNoteView: View {
                     }
                     .disabled(title.isEmpty)
                 }
+                
+            }
+            Toggle("Is this a Checklist?", isOn: $isChecklist)
+
+            if isChecklist {
+                // यहाँ लिस्ट आइटम जोड़ने का लॉजिक (TextField + Add Button)
+            } else {
+                TextEditor(text: $content)
             }
         }
     }

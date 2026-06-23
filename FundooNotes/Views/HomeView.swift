@@ -6,13 +6,29 @@ struct HomeView: View {
     @Query(sort: \Note.timestamp, order: .reverse) var notes: [Note]
     
     @State private var showAddNote = false
+
+    @State private var searchText = ""
+
+    var filteredNotes: [Note] {
+        if searchText.isEmpty {
+            return notes
+        } else {
+            return notes.filter {
+                $0.title.localizedCaseInsensitiveContains(searchText) ||
+                $0.content.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+    }
+
+    // body के अंदर NavigationStack में जोड़ें
+    
     let columns = [GridItem(.adaptive(minimum: 150))]
     
     var body: some View {
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 15) {
-                    ForEach(notes) { note in
+                    ForEach(filteredNotes) { note in
                         VStack(alignment: .leading) {
                             Text(note.title).font(.headline)
                             Text(note.content).font(.subheadline)
@@ -36,11 +52,13 @@ struct HomeView: View {
                                 Label("Delete", systemImage: "trash")
                             }
                         }
+                      
                     }
                 }
                 .padding()
             }
             .navigationTitle("Keep Clone")
+            .searchable(text: $searchText, prompt: "Search notes")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { showAddNote = true }) {
