@@ -3,128 +3,133 @@ import SwiftData
 
 struct HomeView: View {
 
+    @Environment(\.modelContext) private var modelContext
+
     @Query(sort: \Note.timestamp, order: .reverse)
     private var notes: [Note]
 
+    @State private var viewModel = NoteViewModel()
     @State private var showAddNote = false
     @State private var searchText = ""
     @State private var isGridView = true
 
+    @AppStorage("isDarkMode") private var isDarkMode = false
+
     private var filteredNotes: [Note] {
-        if searchText.isEmpty {
-            return notes
-        } else {
-            return notes.filter {
-                $0.title.localizedCaseInsensitiveContains(searchText) ||
-                $0.content.localizedCaseInsensitiveContains(searchText)
+
+        let filtered = searchText.isEmpty
+        ? notes
+        : notes.filter {
+            $0.title.localizedCaseInsensitiveContains(searchText) ||
+            $0.content.localizedCaseInsensitiveContains(searchText)
+        }
+
+        return filtered.sorted {
+            if $0.isPinned == $1.isPinned {
+                return $0.timestamp > $1.timestamp
             }
+            return $0.isPinned && !$1.isPinned
         }
     }
 
     var body: some View {
+
         NavigationStack {
+
             ScrollView {
+
                 if isGridView {
+
                     LazyVGrid(
-                        columns: [
-                            GridItem(.adaptive(minimum: 150))
-                        ],
+                        columns: [GridItem(.adaptive(minimum: 150))],
                         spacing: 15
                     ) {
+
                         ForEach(filteredNotes) { note in
-                            NoteCardView(note: note)
+                            NoteCardView(note: note, viewModel: viewModel)
                         }
                     }
-                    .padding()
+
                 } else {
+
                     LazyVStack(spacing: 15) {
+
                         ForEach(filteredNotes) { note in
-                            NoteCardView(note: note)
+                            NoteCardView(note: note, viewModel: viewModel)
                         }
                     }
-                    .padding()
                 }
             }
-            .navigationTitle("Keep Clone")
-            .searchable(
-                text: $searchText,
-                prompt: "Search notes"
-            )
+            .padding()
+            .navigationTitle("Fundoo Notes")
+            .searchable(text: $searchText)
+
             .toolbar {
+
                 ToolbarItem(placement: .topBarLeading) {
+
                     Button {
+
                         withAnimation {
                             isGridView.toggle()
                         }
+
                     } label: {
-                        Image(
-                            systemName: isGridView
-                            ? "list.bullet"
-                            : "square.grid.2x2"
-                        )
+
+                        Image(systemName:
+                                isGridView
+                              ? "list.bullet"
+                              : "square.grid.2x2")
                     }
                 }
 
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+
                     Button {
-                        showAddNote = true
+
+                        isDarkMode.toggle()
+
                     } label: {
+
+                        Image(systemName:
+                                isDarkMode
+                              ? "sun.max.fill"
+                              : "moon.fill")
+                    }
+
+                    Button {
+
+                        showAddNote = true
+
+                    } label: {
+
                         Image(systemName: "plus")
                     }
                 }
             }
+
             .sheet(isPresented: $showAddNote) {
                 AddNoteView()
             }
         }
-    }
-}
-
-struct NoteCardView: View {
-
-    let note: Note
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-
-            Text(note.title)
-                .font(.headline)
-                .lineLimit(1)
-
-            Text(note.content)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(4)
-        }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(hex: note.colorHex)
-                .opacity(0.3)
-        )
-        .clipShape(
-            RoundedRectangle(cornerRadius: 12)
-        )
-        .overlay(alignment: .topTrailing) {
-            if note.isPinned {
-                Image(systemName: "pin.fill")
-                    .padding(8)
-            }
-        }
+        .preferredColorScheme(isDarkMode ? .dark : .light)
     }
 }
 
 extension Color {
+
     init(hex: String) {
-        switch hex {
-        case "#F28B82":
-            self = .red
-        case "#FBBC04":
-            self = .orange
-        case "#CCFF90":
-            self = .green
-        default:
-            self = .yellow
-        }
+
+        let hex = hex.replacingOccurrences(of: "#", with: "")
+
+        var rgb: UInt64 = 0
+
+        Scanner(string: hex).scanHexInt64(&rgb)
+
+        let red = Double((rgb >> 16) & 0xFF) / 255
+        let green = Double((rgb >> 8) & 0xFF) / 255
+        let blue = Double(rgb & 0xFF) / 255
+
+        self.init(red: red, green: green, blue: blue)
     }
 }

@@ -1,18 +1,16 @@
-//
-//  FundooNotesApp.swift
-//  FundooNotes
-//
-//  Created by mohita khurana on 22/06/26.
-//
-
 import SwiftUI
+import SwiftData
 
 @main
 struct FundooNotesApp: App {
+
+    @AppStorage("isDarkMode") private var isDarkMode = false
+
     var body: some Scene {
         WindowGroup {
             HomeView()
-                .modelContainer(for: Note.self)
+                .preferredColorScheme(isDarkMode ? .dark : .light)
         }
+        .modelContainer(for: Note.self)
     }
 }

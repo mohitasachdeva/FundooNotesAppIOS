@@ -9,7 +9,9 @@ import SwiftUI
 
 struct NoteDetailView: View {
     @Environment(\.dismiss) var dismiss
-    @ObservedObject var viewModel: NoteViewModel // ViewModel का एक्सेस
+    @Environment(\.modelContext) private var modelContext // यह जरूरी है
+    
+    var viewModel: NoteViewModel 
     
     @State private var title: String = ""
     @State private var content: String = ""
@@ -26,11 +28,11 @@ struct NoteDetailView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        // ViewModel के जरिए नोट सेव करें
-                        viewModel.addNote(title: title, content: content)
+                        // अब ViewModel को context भी भेजें
+                        viewModel.addNote(context: modelContext, title: title, content: content)
                         dismiss()
                     }
-                    .disabled(title.isEmpty) // जब तक title न हो, Save बटन बंद रहे
+                    .disabled(title.isEmpty)
                 }
             }
         }
