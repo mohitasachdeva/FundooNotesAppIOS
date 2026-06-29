@@ -11,9 +11,10 @@ class Note {
     var isArchived: Bool
     var isChecklist: Bool
     var checklistItems: [String]
+    var reminderDate: Date?
     
   
-    init(title: String, content: String, colorHex: String = "#FFFFFF", isChecklist: Bool = false, checklistItems: [String] = []) {
+    init(title: String, content: String, colorHex: String = "#FFFFFF", isChecklist: Bool = false,reminderDate: Date? = nil, checklistItems: [String] = []) {
         self.title = title
         self.content = content
         self.timestamp = Date()
@@ -22,5 +23,6 @@ class Note {
         self.isArchived = false
         self.isChecklist = isChecklist
         self.checklistItems = checklistItems
+        self.reminderDate = reminderDate
     }
 }
