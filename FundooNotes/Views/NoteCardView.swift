@@ -49,11 +49,38 @@ struct NoteCardView: View {
 
                 Spacer()
 
-                Button {
-                    viewModel.deleteNote(note: note, context: modelContext)
+                Menu {
+
+                    Button {
+
+                        viewModel.archiveNote(
+                            note: note,
+                            context: modelContext
+                        )
+
+                    } label: {
+
+                        Label("Archive",
+                              systemImage: "archivebox")
+                    }
+
+                    Button(role: .destructive) {
+
+                        viewModel.deleteNote(
+                            note: note,
+                            context: modelContext
+                        )
+
+                    } label: {
+
+                        Label("Move to Trash",
+                              systemImage: "trash")
+                    }
+
                 } label: {
-                    Image(systemName: "trash")
-                        .foregroundColor(.red)
+
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
                 }
             }
         }

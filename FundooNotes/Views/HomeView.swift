@@ -17,12 +17,16 @@ struct HomeView: View {
 
     private var filteredNotes: [Note] {
 
-        let filtered = searchText.isEmpty
-        ? notes
-        : notes.filter {
-            $0.title.localizedCaseInsensitiveContains(searchText) ||
-            $0.content.localizedCaseInsensitiveContains(searchText)
+        let activeNotes = notes.filter {
+            !$0.isArchived && !$0.isDeleted
         }
+
+        let filtered = searchText.isEmpty
+            ? activeNotes
+            : activeNotes.filter {
+                $0.title.localizedCaseInsensitiveContains(searchText) ||
+                $0.content.localizedCaseInsensitiveContains(searchText)
+            }
 
         return filtered.sorted {
             if $0.isPinned == $1.isPinned {
@@ -95,6 +99,17 @@ struct HomeView: View {
                                 isDarkMode
                               ? "sun.max.fill"
                               : "moon.fill")
+                    }
+                    NavigationLink {
+                        ArchiveView()
+                    } label: {
+                        Image(systemName: "archivebox")
+                    }
+
+                    NavigationLink {
+                        TrashView()
+                    } label: {
+                        Image(systemName: "trash")
                     }
 
                     Button {
